@@ -1,33 +1,31 @@
-/* Silvercare - Palette Theme: Squarespace 'createmor'
-   Golden Batter: #E8D1A7
-   Olive Harvest: #9D9167
-   Toasted Caramel: #84592B
-   Spiced Wine: #743014
-   Cowhide Cocoa: #442D1C
+/* Silvercare - Brand Palette Theme:
+   Royal Blue: #042698
+   Soft Cream: #fdfee9
+   Sky Blue:   #9bd4e4
 */
 
 :root {
-    --color-cocoa: #442D1C;
-    --color-wine: #743014;
-    --color-caramel: #84592B;
-    --color-olive: #9D9167;
-    --color-batter: #E8D1A7;
-    --color-batter-light: #FBF8F2;
-    --color-batter-subtle: #F3E9D5;
+    --color-cocoa: #042698;
+    --color-wine: #042698;
+    --color-caramel: #1A5FB4;
+    --color-olive: #1E6E9E;
+    --color-batter: #9bd4e4;
+    --color-batter-light: #fdfee9;
+    --color-batter-subtle: #DCF1F7;
     
-    --primary: var(--color-cocoa);
-    --primary-dark: #322013;
+    --primary: #042698;
+    --primary-dark: #021866;
     --primary-light: var(--color-batter-subtle);
-    --secondary: var(--color-wine);
-    --secondary-hover: #5A240E;
-    --accent: var(--color-caramel);
+    --secondary: #9bd4e4;
+    --secondary-hover: #031B70;
+    --accent: #9bd4e4;
     --accent-olive: var(--color-olive);
     
-    --text-main: #2C1D12;
-    --text-muted: #6B5848;
-    --bg-light: #FAF7F2;
+    --text-main: #031A66;
+    --text-muted: #3A507A;
+    --bg-light: #fdfee9;
     --card-bg: #FFFFFF;
-    --border-color: #E2D3BA;
+    --border-color: #9bd4e4;
     --border-radius: 14px;
     --border-radius-sm: 8px;
 }
@@ -72,7 +70,7 @@ h1, h2, h3, h4, h5, h6 {
 .navbar {
     background-color: #FFFFFF;
     border-bottom: 1px solid var(--border-color);
-    box-shadow: 0 4px 18px rgba(68, 45, 28, 0.05);
+    box-shadow: 0 4px 18px rgba(4, 38, 152, 0.06);
     padding: 10px 0;
 }
 
@@ -137,7 +135,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Emergency / SOS Button */
 .emergency-btn {
-    background: var(--color-wine);
+    background: #C81E1E;
     color: #FFFFFF !important;
     font-weight: 700;
     border-radius: 50px;
@@ -152,28 +150,28 @@ h1, h2, h3, h4, h5, h6 {
     font-size: 0.9rem;
     line-height: 1;
     text-decoration: none;
-    box-shadow: 0 3px 10px rgba(116, 48, 20, 0.25);
+    box-shadow: 0 3px 10px rgba(200, 30, 30, 0.25);
     transition: all 0.2s ease;
     cursor: pointer;
     box-sizing: border-box;
 }
 
 .emergency-btn:hover {
-    background: #5A240E;
+    background: #9B1C1C;
     color: #FFFFFF !important;
     transform: translateY(-1px);
-    box-shadow: 0 5px 14px rgba(116, 48, 20, 0.35);
+    box-shadow: 0 5px 14px rgba(200, 30, 30, 0.35);
 }
 
 /* ==========================================================================
    Hero Section
    ========================================================================== */
 .hero-banner {
-    background: linear-gradient(135deg, var(--color-cocoa) 0%, var(--color-wine) 100%);
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #042698 0%, #0A38B8 100%);
+    color: #fdfee9;
     border-radius: clamp(14px, 2.5vw, 22px);
     padding: clamp(26px, 4.5vw, 48px) clamp(20px, 4vw, 42px);
-    box-shadow: 0 12px 30px rgba(68, 45, 28, 0.18);
+    box-shadow: 0 12px 30px rgba(4, 38, 152, 0.22);
     margin-bottom: 40px;
     position: relative;
     overflow: hidden;
@@ -183,33 +181,44 @@ h1, h2, h3, h4, h5, h6 {
     font-size: clamp(1.75rem, 3.4vw, 2.6rem);
     font-weight: 800;
     line-height: 1.25;
-    color: #FFFFFF;
+    color: #fdfee9;
     margin-bottom: 12px;
 }
 
 .hero-subtitle {
     font-size: clamp(0.98rem, 1.35vw, 1.18rem);
-    opacity: 0.94;
+    opacity: 0.95;
     margin-top: 12px;
-    color: #F8F3EA;
+    color: #fdfee9;
     max-width: 680px;
     line-height: 1.55;
 }
 
+.hero-banner .btn-primary-custom {
+    background-color: #fdfee9;
+    color: #042698;
+    box-shadow: 0 4px 12px rgba(2, 24, 102, 0.28);
+}
+
+.hero-banner .btn-primary-custom:hover {
+    background-color: #FFFFFF;
+    color: #042698;
+}
+
 .hero-stat-card {
-    background-color: var(--color-batter-light);
-    border: 1px solid var(--border-color);
+    background-color: #fdfee9;
+    border: 1px solid #9bd4e4;
     border-radius: 18px;
     max-width: 320px;
     width: 100%;
     margin: 0 auto;
-    box-shadow: 0 8px 24px rgba(68, 45, 28, 0.12);
+    box-shadow: 0 8px 24px rgba(4, 38, 152, 0.16);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .hero-stat-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 28px rgba(68, 45, 28, 0.18);
+    box-shadow: 0 12px 28px rgba(4, 38, 152, 0.22);
 }
 
 /* ==========================================================================
@@ -230,28 +239,28 @@ h1, h2, h3, h4, h5, h6 {
 
 .action-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 14px 28px rgba(68, 45, 28, 0.09);
-    border-color: var(--color-olive);
+    box-shadow: 0 14px 28px rgba(4, 38, 152, 0.10);
+    border-color: #042698;
 }
 
 .card-icon {
     font-size: clamp(2.2rem, 3vw, 2.6rem);
     margin-bottom: 16px;
-    color: var(--color-wine);
+    color: #042698;
 }
 
 /* ==========================================================================
    Custom Buttons
    ========================================================================== */
 .btn-primary-custom {
-    background-color: var(--color-wine);
-    color: #FFFFFF;
+    background-color: #042698;
+    color: #fdfee9;
     font-size: 1.05rem;
     font-weight: 700;
     padding: 12px 26px;
     border-radius: 10px;
     border: none;
-    box-shadow: 0 3px 10px rgba(116, 48, 20, 0.25);
+    box-shadow: 0 3px 10px rgba(4, 38, 152, 0.25);
     transition: all 0.2s ease;
     text-decoration: none;
     display: inline-flex;
@@ -263,12 +272,12 @@ h1, h2, h3, h4, h5, h6 {
     background-color: var(--secondary-hover);
     color: #FFFFFF;
     transform: translateY(-2px);
-    box-shadow: 0 5px 14px rgba(116, 48, 20, 0.35);
+    box-shadow: 0 5px 14px rgba(4, 38, 152, 0.35);
 }
 
 .btn-secondary-custom {
-    background-color: var(--color-caramel);
-    color: #FFFFFF;
+    background-color: #9bd4e4;
+    color: #042698;
     font-size: 1.05rem;
     font-weight: 700;
     padding: 12px 26px;
@@ -282,8 +291,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn-secondary-custom:hover {
-    background-color: #6C461F;
-    color: #FFFFFF;
+    background-color: #7DC3D8;
+    color: #042698;
     transform: translateY(-2px);
 }
 
@@ -379,7 +388,7 @@ h1, h2, h3, h4, h5, h6 {
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: #E8E2D8;
+    background: #DCF1F7;
     color: var(--text-muted);
     display: flex;
     align-items: center;
@@ -393,9 +402,9 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .timeline-step.active .step-circle {
-    background: var(--color-caramel);
-    color: #FFFFFF;
-    box-shadow: 0 0 0 4px var(--color-batter-subtle);
+    background: #042698;
+    color: #fdfee9;
+    box-shadow: 0 0 0 4px #9bd4e4;
 }
 
 .timeline-step.completed .step-circle {
@@ -418,16 +427,16 @@ h1, h2, h3, h4, h5, h6 {
     width: clamp(52px, 8vw, 60px);
     height: clamp(52px, 8vw, 60px);
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--color-cocoa), var(--color-wine));
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #042698, #0A38B8);
+    color: #fdfee9;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 1.5rem;
     cursor: pointer;
-    box-shadow: 0 8px 24px rgba(68, 45, 28, 0.35);
+    box-shadow: 0 8px 24px rgba(4, 38, 152, 0.35);
     z-index: 1040;
-    border: none;
+    border: 2px solid #9bd4e4;
     transition: transform 0.2s;
 }
 
@@ -444,7 +453,7 @@ h1, h2, h3, h4, h5, h6 {
     max-height: calc(100vh - 120px);
     background: #FFFFFF;
     border-radius: 18px;
-    box-shadow: 0 16px 42px rgba(68, 45, 28, 0.22);
+    box-shadow: 0 16px 42px rgba(4, 38, 152, 0.22);
     display: none;
     flex-direction: column;
     z-index: 1040;
@@ -453,8 +462,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .chat-header {
-    background: linear-gradient(135deg, var(--color-cocoa), var(--color-wine));
-    color: #FFFFFF;
+    background: linear-gradient(135deg, #042698, #0A38B8);
+    color: #fdfee9;
     padding: 14px 18px;
     font-weight: 700;
     display: flex;
@@ -466,7 +475,7 @@ h1, h2, h3, h4, h5, h6 {
     flex: 1;
     padding: 16px;
     overflow-y: auto;
-    background: #FDFBF8;
+    background: #fdfee9;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -489,8 +498,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .chat-bubble.user {
-    background: var(--color-wine);
-    color: #FFFFFF;
+    background: #042698;
+    color: #fdfee9;
     align-self: flex-end;
     border-bottom-right-radius: 3px;
 }
@@ -510,17 +519,17 @@ h1, h2, h3, h4, h5, h6 {
     padding: 9px 16px;
     outline: none;
     font-size: 0.93rem;
-    background: #FAF7F2;
+    background: #fdfee9;
 }
 
 .chat-input-area input:focus {
-    border-color: var(--color-wine);
+    border-color: #042698;
     background: #FFFFFF;
 }
 
 .chat-input-area button {
-    background: var(--color-wine);
-    color: white;
+    background: #042698;
+    color: #fdfee9;
     border: none;
     border-radius: 50%;
     width: 40px;
@@ -570,7 +579,7 @@ footer {
         background: #FFFFFF;
         padding: 16px 20px;
         border-radius: 14px;
-        box-shadow: 0 12px 30px rgba(68, 45, 28, 0.12);
+        box-shadow: 0 12px 30px rgba(4, 38, 152, 0.14);
         margin-top: 12px;
         border: 1px solid var(--border-color);
     }

@@ -182,9 +182,9 @@ def generate_npci_upi_details(amount_inr, booking_code, payee_vpa="silvercare@ic
     
     upi_uri = f"upi://pay?{urllib.parse.urlencode(params)}"
     
-    # Generate high-contrast, QR Server image URL styled in Spiced Wine / Cocoa tone
+    # Generate high-contrast QR Server image URL styled in Silvercare Royal Blue (#042698)
     encoded_uri = urllib.parse.quote(upi_uri)
-    qr_image_url = f"https://api.qrserver.com/v1/create-qr-code/?size=260x260&data={encoded_uri}&color=68-45-28&bgcolor=255-255-255&margin=8"
+    qr_image_url = f"https://api.qrserver.com/v1/create-qr-code/?size=260x260&data={encoded_uri}&color=4-38-152&bgcolor=255-255-255&margin=8"
     
     return {
         'upi_uri': upi_uri,
