@@ -504,6 +504,33 @@ h1, h2, h3, h4, h5, h6 {
     border-bottom-right-radius: 3px;
 }
 
+.chat-quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #FFFFFF;
+    border-top: 1px solid var(--border-color);
+}
+
+.chat-chip {
+    background: var(--color-batter-subtle);
+    color: #042698;
+    border: 1px solid #9bd4e4;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.chat-chip:hover {
+    background: #042698;
+    color: #fdfee9;
+    border-color: #042698;
+}
+
 .chat-input-area {
     padding: 10px 14px;
     background: #FFFFFF;

@@ -45,41 +45,50 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        async function sendChatMessage(msg) {
+            if (!msg) return;
+            const selectedLang = langSelect ? langSelect.value : 'en';
+
+            appendMessage('user', msg);
+            const typingBubble = appendMessage('bot', 'SilverBot is typing with Bhashini AI...');
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: msg, language: selectedLang })
+                });
+                const data = await res.json();
+                typingBubble.remove();
+
+                let replyContent = data.reply || "I'm here to help!";
+                if (data.action_url) {
+                    replyContent += `<br><a href="${data.action_url}" class="btn btn-sm btn-primary-custom mt-2">${data.action_label || 'Proceed'}</a>`;
+                }
+                appendMessage('bot', replyContent, true);
+            } catch (err) {
+                typingBubble.remove();
+                appendMessage('bot', "Sorry, I am temporarily having trouble connecting to Bhashini AI. Please try again.");
+            }
+        }
+
         if (chatForm) {
             chatForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const msg = chatInput.value.trim();
                 if (!msg) return;
-
-                const selectedLang = langSelect ? langSelect.value : 'en';
-
-                // Append user message
-                appendMessage('user', msg);
                 chatInput.value = '';
-
-                // Typing indicator
-                const typingBubble = appendMessage('bot', 'SilverBot is typing with Bhashini AI...');
-
-                try {
-                    const res = await fetch('/api/chat', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ message: msg, language: selectedLang })
-                    });
-                    const data = await res.json();
-                    typingBubble.remove();
-
-                    let replyContent = data.reply || "I'm here to help!";
-                    if (data.action_url) {
-                        replyContent += `<br><a href="${data.action_url}" class="btn btn-sm btn-primary-custom mt-2">${data.action_label || 'Proceed'}</a>`;
-                    }
-                    appendMessage('bot', replyContent, true);
-                } catch (err) {
-                    typingBubble.remove();
-                    appendMessage('bot', "Sorry, I am temporarily having trouble connecting to Bhashini AI. Please try again.");
-                }
+                await sendChatMessage(msg);
             });
         }
+
+        // Quick-tap topic chips for seniors & fast demos
+        document.querySelectorAll('.chat-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                const msg = chip.dataset.msg || chip.textContent.trim();
+                sendChatMessage(msg);
+            });
+        });
     }
 
     function appendMessage(sender, text, isHTML = false) {

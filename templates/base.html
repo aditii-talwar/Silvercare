@@ -9,7 +9,7 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- Custom Style with Silvercare Royal Blue, Cream & Sky Blue Palette -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=5.1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=5.2">
 </head>
 <body>
 
@@ -147,8 +147,16 @@
 
         <div class="chat-body" id="chatBody">
             <div class="chat-bubble bot" id="botInitialGreeting">
-                Welcome. I am <strong>SilverBot</strong>, your travel assistant powered by <strong>Bhashini AI</strong>. Select your language above or type your question below!
+                Welcome. I am <strong>SilverBot</strong>, your travel assistant powered by <strong>Bhashini AI</strong>. Select your language above, tap a quick topic below, or type your question!
             </div>
+        </div>
+        <div class="chat-quick-chips" id="chatQuickChips">
+            <button type="button" class="chat-chip" data-msg="Railway station help">Railway</button>
+            <button type="button" class="chat-chip" data-msg="Hospital visit">Hospital</button>
+            <button type="button" class="chat-chip" data-msg="Bank visit">Bank</button>
+            <button type="button" class="chat-chip" data-msg="What is the fare?">Fare</button>
+            <button type="button" class="chat-chip" data-msg="Is it safe?">Safety</button>
+            <button type="button" class="chat-chip" data-msg="How to track trip?">Track</button>
         </div>
         <form class="chat-input-area" id="chatForm">
             <input type="text" id="chatInput" placeholder="Ask in your language (e.g. railway, hospital)..." autocomplete="off">

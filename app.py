@@ -582,16 +582,27 @@ def chat_assistant():
     # Process using Bhashini AI engine
     result = process_bhashini_chat(message, language=language)
 
+    # Persist selected language across pages
+    session['selected_language'] = result['language']
+
     action_url = None
-    if result.get('action_type'):
-        action_url = url_for('book', destination_type=result['action_type'], assistance=result.get('action_asst', ''))
+    route = result.get('action_route')
+    if route == 'book':
+        if result.get('action_type'):
+            action_url = url_for('book', destination_type=result['action_type'], assistance=result.get('action_asst', ''))
+        else:
+            action_url = url_for('book')
+    elif route == 'track':
+        action_url = url_for('track')
+    elif route == 'companions_list':
+        action_url = url_for('companions_list')
 
     return jsonify({
         'reply': result['reply'],
         'language': result['language'],
         'language_name': result['language_name'],
         'action_url': action_url,
-        'action_label': 'Book Companion' if action_url else None
+        'action_label': result.get('action_label') or ('Book Companion' if action_url else None)
     })
 
 if __name__ == '__main__':
