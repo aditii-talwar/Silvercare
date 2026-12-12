@@ -213,8 +213,11 @@ def verify_otp():
             session.pop('demo_otp', None)
 
             flash(f'Welcome, {user["name"]}! Your account is verified and ready.', 'success')
+            next_url = session.pop('next_url', None)
             if user['role'] == 'companion':
                 return redirect(url_for('companion_portal'))
+            if next_url and next_url.startswith('/') and not next_url.startswith('//'):
+                return redirect(next_url)
             return redirect(url_for('index'))
         else:
             conn.close()
@@ -274,8 +277,11 @@ def login():
         session['user_email'] = user['email']
 
         flash(f'Welcome back, {user["name"]}!', 'success')
+        next_url = session.pop('next_url', None)
         if user['role'] == 'companion':
             return redirect(url_for('companion_portal'))
+        if next_url and next_url.startswith('/') and not next_url.startswith('//'):
+            return redirect(next_url)
         return redirect(url_for('index'))
 
     return render_template('login.html', selected_role=selected_role)
@@ -298,6 +304,11 @@ def index():
 
 @app.route('/book', methods=['GET', 'POST'])
 def book():
+    if 'user_id' not in session:
+        session['next_url'] = request.full_path.rstrip('?')
+        flash('Please log in or create an account to book a verified companion.', 'info')
+        return redirect(url_for('login', role='traveller'))
+
     if request.method == 'POST':
         booked_by = request.form.get('booked_by', 'Elderly Citizen')
         booker_name = request.form.get('booker_name', '').strip()
