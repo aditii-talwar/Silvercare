@@ -65,27 +65,58 @@
                     <label class="form-label fw-bold">Pickup Location / Home Address <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-geo-alt-fill text-danger"></i></span>
-                        <input type="text" name="pickup_location" class="form-control form-control-lg" placeholder="Enter house no., building or landmark" required>
+                        <input type="text" name="pickup_location" id="pickupInput" class="form-control form-control-lg" placeholder="Enter house no., building or landmark" required>
+                        <button type="button" class="btn btn-outline-custom px-3" id="detectGpsBtn" title="Detect my current GPS location">
+                            <i class="bi bi-crosshair me-1"></i> <span class="d-none d-sm-inline">Use GPS</span>
+                        </button>
                     </div>
-                    <div class="form-text">Your companion will arrive directly at this address to assist.</div>
+                    <div class="form-text" id="gpsStatusText">Your companion will arrive directly at this address to assist. Tap <strong>Use GPS</strong> to detect your location and nearby places automatically.</div>
                 </div>
 
-                <!-- Destination with Quick Presets -->
+                <!-- Destination with Real-World Nearby Presets -->
                 <div class="mb-4">
                     <label class="form-label fw-bold">Destination / Travel Goal <span class="text-danger">*</span></label>
                     <div class="input-group mb-2">
                         <span class="input-group-text"><i class="bi bi-pin-map-fill" style="color: var(--color-wine);"></i></span>
-                        <input type="text" name="destination" id="destinationInput" value="{{ prefill.destination }}" class="form-control form-control-lg" placeholder="e.g. Central Railway Station Platform 4" required>
+                        <input type="text" name="destination" id="destinationInput" value="{{ prefill.destination }}" class="form-control form-control-lg" placeholder="Pick a nearby place below or type any address" required>
                     </div>
 
-                    <!-- Presets -->
-                    <div class="small text-muted mb-2"><i class="bi bi-lightning-charge me-1"></i> Quick 1-Click Suggestions:</div>
+                    <!-- Category Presets + City Selector -->
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 mt-2">
+                        <div class="small text-muted fw-semibold">
+                            <i class="bi bi-lightning-charge me-1"></i> Tap a category to see nearest places:
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <label for="citySelect" class="small text-muted mb-0"><i class="bi bi-building me-1"></i>City:</label>
+                            <select id="citySelect" class="form-select form-select-sm" style="width: auto; font-weight: 600;">
+                                <option value="Vadodara" selected>Vadodara</option>
+                                <option value="Ahmedabad">Ahmedabad</option>
+                                <option value="Surat">Surat</option>
+                                <option value="Mumbai">Mumbai</option>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Bengaluru">Bengaluru</option>
+                                <option value="Pune">Pune</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary preset-destination" data-location="City Central Railway Station" data-type="Railway Station"><i class="bi bi-train-front me-1"></i> Central Railway Station</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary preset-destination" data-location="Apollo / Max Super Speciality Hospital" data-type="Hospital"><i class="bi bi-hospital me-1"></i> City Hospital OPD</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary preset-destination" data-location="Terminal 3, International Airport" data-type="Airport"><i class="bi bi-airplane me-1"></i> Airport Terminal 3</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary preset-destination" data-location="State Bank Main Branch" data-type="Bank"><i class="bi bi-bank me-1"></i> State Bank Branch</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary preset-destination" data-location="Local Market & Commercial Center" data-type="Market"><i class="bi bi-shop me-1"></i> Market / Commercial Center</button>
+                        <button type="button" class="btn btn-sm btn-outline-custom preset-destination" data-type="Railway Station"><i class="bi bi-train-front me-1"></i> Railway Station</button>
+                        <button type="button" class="btn btn-sm btn-outline-custom preset-destination" data-type="Hospital"><i class="bi bi-hospital me-1"></i> Hospital</button>
+                        <button type="button" class="btn btn-sm btn-outline-custom preset-destination" data-type="Airport"><i class="bi bi-airplane me-1"></i> Airport</button>
+                        <button type="button" class="btn btn-sm btn-outline-custom preset-destination" data-type="Bank"><i class="bi bi-bank me-1"></i> Bank / Govt Office</button>
+                        <button type="button" class="btn btn-sm btn-outline-custom preset-destination" data-type="Market"><i class="bi bi-shop me-1"></i> Market</button>
+                    </div>
+
+                    <!-- Dynamic Nearby Places Results Panel -->
+                    <div id="nearbyPlacesBox" class="mt-3 p-3 rounded-3 border" style="display: none; background-color: var(--color-batter-light); border-color: var(--border-color) !important;">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <span class="fw-bold small" id="nearbyPlacesTitle" style="color: var(--color-cocoa);">
+                                <i class="bi bi-geo-alt-fill me-1"></i> Nearest Places
+                            </span>
+                            <span class="badge rounded-pill" id="nearbySourceBadge" style="background-color: var(--color-batter); color: var(--color-cocoa); font-size: 0.75rem;"></span>
+                        </div>
+                        <div id="nearbyPlacesList" class="list-group list-group-flush rounded-3 overflow-hidden border" style="border-color: var(--border-color) !important;"></div>
                     </div>
 
                     <div class="mt-3">
@@ -213,16 +244,26 @@
         }
     }
 
+    let userLat = null;
+    let userLng = null;
+    let selectedPlaceDistance = null;
+    let activeCategory = null;
+
     function updateDynamicFare() {
         const dest = document.getElementById('destinationInput').value.trim();
         const destType = document.getElementById('destinationTypeSelect').value;
-        const pickupInput = document.querySelector('input[name="pickup_location"]');
+        const pickupInput = document.getElementById('pickupInput');
         const pickup = pickupInput ? pickupInput.value.trim() : '';
+
+        const payload = { pickup: pickup, destination: dest, destination_type: destType };
+        if (selectedPlaceDistance !== null) {
+            payload.distance_km = selectedPlaceDistance;
+        }
 
         fetch('/api/calculate-fare', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ pickup: pickup, destination: dest, destination_type: destType })
+            body: JSON.stringify(payload)
         })
         .then(res => res.json())
         .then(data => {
@@ -236,19 +277,151 @@
         .catch(err => console.log('Fare calculation notice:', err));
     }
 
+    function loadNearbyPlaces(category) {
+        activeCategory = category;
+        const box = document.getElementById('nearbyPlacesBox');
+        const list = document.getElementById('nearbyPlacesList');
+        const title = document.getElementById('nearbyPlacesTitle');
+        const badge = document.getElementById('nearbySourceBadge');
+        const city = document.getElementById('citySelect').value;
+
+        // Highlight active preset button
+        document.querySelectorAll('.preset-destination').forEach(btn => {
+            if (btn.dataset.type === category) {
+                btn.classList.remove('btn-outline-custom');
+                btn.classList.add('btn-primary-custom');
+            } else {
+                btn.classList.remove('btn-primary-custom');
+                btn.classList.add('btn-outline-custom');
+            }
+        });
+
+        document.getElementById('destinationTypeSelect').value = category;
+        box.style.display = 'block';
+        title.innerHTML = `<i class="bi bi-geo-alt-fill me-1"></i> Finding nearest ${category}s...`;
+        badge.textContent = userLat ? 'Using Live GPS' : city;
+        list.innerHTML = '<div class="list-group-item small text-muted py-3 text-center">Loading nearest options...</div>';
+
+        fetch('/api/nearby-places', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ category: category, lat: userLat, lng: userLng, city: city })
+        })
+        .then(res => res.json())
+        .then(data => {
+            title.innerHTML = `<i class="bi bi-geo-alt-fill me-1"></i> Nearest ${data.category}s — tap one to select`;
+            badge.textContent = data.source;
+            list.innerHTML = '';
+
+            (data.places || []).forEach(place => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3';
+                btn.innerHTML = `
+                    <div class="text-start">
+                        <div class="fw-bold" style="color: var(--color-cocoa);">${place.name}</div>
+                        <small class="text-muted">${place.area}</small>
+                    </div>
+                    <span class="badge rounded-pill ms-2" style="background-color: var(--color-batter-subtle); color: var(--color-cocoa); border: 1px solid var(--border-color);">
+                        ~${place.distance_km} km
+                    </span>
+                `;
+                btn.addEventListener('click', () => {
+                    document.getElementById('destinationInput').value = `${place.name}, ${place.area}`;
+                    document.getElementById('destinationTypeSelect').value = data.category;
+                    selectedPlaceDistance = place.distance_km;
+                    list.querySelectorAll('.list-group-item').forEach(el => el.classList.remove('active'));
+                    btn.classList.add('active');
+                    updateDynamicFare();
+                });
+                list.appendChild(btn);
+            });
+        })
+        .catch(() => {
+            list.innerHTML = '<div class="list-group-item small text-muted">Could not load nearby places. You can type any destination above.</div>';
+        });
+    }
+
+    // Detect GPS for pickup + live nearby places
+    const detectGpsBtn = document.getElementById('detectGpsBtn');
+    const gpsStatusText = document.getElementById('gpsStatusText');
+    if (detectGpsBtn) {
+        detectGpsBtn.addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                gpsStatusText.textContent = 'GPS is not supported by this browser. Please select your city below.';
+                return;
+            }
+            detectGpsBtn.disabled = true;
+            gpsStatusText.innerHTML = '<i class="bi bi-hourglass-split me-1"></i> Detecting your GPS location...';
+
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    userLat = pos.coords.latitude;
+                    userLng = pos.coords.longitude;
+                    fetch('/api/reverse-geocode', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ lat: userLat, lng: userLng })
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.address) {
+                            document.getElementById('pickupInput').value = data.address;
+                        }
+                        if (data.city) {
+                            const citySel = document.getElementById('citySelect');
+                            if ([...citySel.options].some(o => o.value === data.city)) {
+                                citySel.value = data.city;
+                            }
+                        }
+                        gpsStatusText.innerHTML = '<i class="bi bi-check-circle-fill text-success me-1"></i> GPS location detected! Tap any category below to see real nearby places around you.';
+                        detectGpsBtn.disabled = false;
+                        if (activeCategory) loadNearbyPlaces(activeCategory);
+                    })
+                    .catch(() => {
+                        gpsStatusText.textContent = 'Location captured. Tap any category below to see nearby places.';
+                        detectGpsBtn.disabled = false;
+                    });
+                },
+                () => {
+                    gpsStatusText.textContent = 'GPS permission denied — you can type your pickup address and choose your city below.';
+                    detectGpsBtn.disabled = false;
+                },
+                { timeout: 6000 }
+            );
+        });
+    }
+
     document.querySelectorAll('.preset-destination').forEach(btn => {
         btn.addEventListener('click', function() {
-            document.getElementById('destinationInput').value = this.dataset.location;
-            document.getElementById('destinationTypeSelect').value = this.dataset.type;
-            updateDynamicFare();
+            loadNearbyPlaces(this.dataset.type);
         });
     });
 
-    document.getElementById('destinationInput').addEventListener('input', updateDynamicFare);
-    document.getElementById('destinationTypeSelect').addEventListener('change', updateDynamicFare);
-    const pickupField = document.querySelector('input[name="pickup_location"]');
+    document.getElementById('citySelect').addEventListener('change', () => {
+        // Switching city manually uses that city's directory instead of previous GPS coordinates
+        userLat = null;
+        userLng = null;
+        if (activeCategory) loadNearbyPlaces(activeCategory);
+    });
+
+    document.getElementById('destinationInput').addEventListener('input', () => {
+        selectedPlaceDistance = null;
+        updateDynamicFare();
+    });
+    document.getElementById('destinationTypeSelect').addEventListener('change', () => {
+        selectedPlaceDistance = null;
+        updateDynamicFare();
+    });
+    const pickupField = document.getElementById('pickupInput');
     if (pickupField) pickupField.addEventListener('input', updateDynamicFare);
-    
+
+    // If arriving from SilverBot with a pre-filled category (e.g. Railway Station), open nearby options automatically
+    const prefilledType = "{{ prefill.destination_type }}";
+    if (prefilledType && ['Railway Station', 'Hospital', 'Airport', 'Bank', 'Market'].includes(prefilledType)) {
+        loadNearbyPlaces(prefilledType);
+    }
+
     // Initial calculation on load
     updateDynamicFare();
 </script>

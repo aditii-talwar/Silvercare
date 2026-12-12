@@ -13,7 +13,9 @@ from indian_apis import (
     create_razorpay_order,
     generate_npci_upi_details,
     send_indian_sms,
-    get_digilocker_verification_details
+    get_digilocker_verification_details,
+    find_nearby_places,
+    reverse_geocode_location
 )
 
 app = Flask(__name__)
@@ -332,8 +334,11 @@ def book():
 
         status = 'Companion Assigned' if companion_id else 'Pending'
 
-        # Compute dynamic distance & fare using Mappls engine
-        trip_fare_info = calculate_trip_fare_and_distance(pickup_location, destination, destination_type)
+        # Compute dynamic distance & fare using Mappls / nearby GPS distance
+        est_dist = request.form.get('estimated_distance')
+        trip_fare_info = calculate_trip_fare_and_distance(
+            pickup_location, destination, destination_type, override_distance_km=est_dist
+        )
         total_fare = trip_fare_info['total_fare']
         distance_km = trip_fare_info['distance_km']
 
@@ -420,8 +425,32 @@ def api_calculate_fare():
     pickup = data.get('pickup', '')
     destination = data.get('destination', '')
     destination_type = data.get('destination_type', 'Other')
-    fare_info = calculate_trip_fare_and_distance(pickup, destination, destination_type)
+    distance_km = data.get('distance_km')
+    fare_info = calculate_trip_fare_and_distance(
+        pickup, destination, destination_type, override_distance_km=distance_km
+    )
     return jsonify(fare_info)
+
+@app.route('/api/nearby-places', methods=['POST'])
+def api_nearby_places():
+    """Returns real nearby railway stations, hospitals, airports, banks, or markets based on GPS or city"""
+    data = request.get_json() or {}
+    category = data.get('category', 'Hospital')
+    lat = data.get('lat')
+    lng = data.get('lng')
+    city = data.get('city', 'Vadodara')
+    result = find_nearby_places(category=category, lat=lat, lng=lng, city=city)
+    return jsonify(result)
+
+@app.route('/api/reverse-geocode', methods=['POST'])
+def api_reverse_geocode():
+    """Converts browser GPS coordinates to a readable pickup address and city"""
+    data = request.get_json() or {}
+    lat = data.get('lat')
+    lng = data.get('lng')
+    if lat is None or lng is None:
+        return jsonify({'error': 'Missing coordinates'}), 400
+    return jsonify(reverse_geocode_location(lat, lng))
 
 @app.route('/api/sos-alert', methods=['POST'])
 def api_sos_alert():

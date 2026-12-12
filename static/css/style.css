@@ -542,6 +542,18 @@ h1, h2, h3, h4, h5, h6 {
     flex-shrink: 0;
 }
 
+/* Nearby Places Active Selection */
+#nearbyPlacesList .list-group-item.active {
+    background-color: #042698;
+    border-color: #042698;
+    color: #fdfee9;
+}
+
+#nearbyPlacesList .list-group-item.active .fw-bold,
+#nearbyPlacesList .list-group-item.active small {
+    color: #fdfee9 !important;
+}
+
 /* ==========================================================================
    Footer
    ========================================================================== */

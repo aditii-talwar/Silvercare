@@ -95,19 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return bubble;
     }
 
-    // 2. Preset Destination Clickers in Booking Form
-    const presetBadges = document.querySelectorAll('.preset-destination');
-    const destinationInput = document.getElementById('destinationInput');
-    const destinationTypeSelect = document.getElementById('destinationTypeSelect');
-
-    presetBadges.forEach(badge => {
-        badge.addEventListener('click', () => {
-            const locName = badge.dataset.location;
-            const locType = badge.dataset.type;
-            if (destinationInput && locName) destinationInput.value = locName;
-            if (destinationTypeSelect && locType) destinationTypeSelect.value = locType;
-        });
-    });
+    // 2. Preset Destination Clickers are handled dynamically with nearby places in book.html
 
     // 3. Real-Time Tracking Poller
     const trackingContainer = document.getElementById('trackingContainer');
