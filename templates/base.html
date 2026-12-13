@@ -52,9 +52,11 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('track') }}"><i class="bi bi-geo-alt me-1"></i> Track Trip</a>
                     </li>
+                    {% if current_user and current_user.role == 'traveller' %}
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('companions_list') }}"><i class="bi bi-shield-check me-1"></i> Companions</a>
                     </li>
+                    {% endif %}
                     {% if current_user and current_user.role == 'companion' %}
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('companion_portal') }}"><i class="bi bi-person-badge me-1"></i> Portal</a>

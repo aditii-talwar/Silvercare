@@ -300,11 +300,7 @@ def logout():
 
 @app.route('/')
 def index():
-    conn = get_db_connection()
-    companions = conn.execute('SELECT * FROM companions WHERE is_available = 1 LIMIT 3').fetchall()
-    total_completed = conn.execute('SELECT SUM(trips_completed) FROM companions').fetchone()[0] or 180
-    conn.close()
-    return render_template('index.html', companions=companions, total_completed=total_completed)
+    return render_template('index.html')
 
 @app.route('/book', methods=['GET', 'POST'])
 def book():
@@ -491,6 +487,11 @@ def api_sos_alert():
 
 @app.route('/companions')
 def companions_list():
+    if 'user_id' not in session:
+        session['next_url'] = url_for('companions_list')
+        flash('Please log in or create an account to view verified companions.', 'info')
+        return redirect(url_for('login', role='traveller'))
+
     conn = get_db_connection()
     raw_companions = conn.execute('SELECT * FROM companions ORDER BY rating DESC').fetchall()
     conn.close()
