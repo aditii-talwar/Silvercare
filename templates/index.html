@@ -86,20 +86,12 @@
                     <p class="text-muted">
                         Designed for senior citizens travelling independently, or working children and out-of-city relatives booking safe assistance on behalf of their parents.
                     </p>
-                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-4">
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
                         <li><i class="bi bi-check2-circle text-success me-2"></i>Book in seconds using <strong>GPS pickup</strong> and <strong>nearest city places</strong></li>
                         <li><i class="bi bi-check2-circle text-success me-2"></i>Choose <strong>wheelchair, luggage, ticket guidance &amp; slow-pace</strong> support</li>
                         <li><i class="bi bi-check2-circle text-success me-2"></i>Inspect companion <strong>DigiLocker &amp; Police</strong> badges before travel</li>
                         <li><i class="bi bi-check2-circle text-success me-2"></i>Track live journey milestones and pay safely only <strong>after drop-off</strong></li>
                     </ul>
-                </div>
-                <div class="d-flex flex-wrap gap-2 pt-3 border-top" style="border-color: var(--border-color) !important;">
-                    <a href="{{ url_for('signup', role='traveller') }}" class="btn btn-primary-custom flex-fill">
-                        <i class="bi bi-person-plus me-1"></i> Sign Up as Traveller / Family
-                    </a>
-                    <a href="{{ url_for('login', role='traveller') }}" class="btn btn-outline-custom px-3">
-                        Log In
-                    </a>
                 </div>
             </div>
         </div>
@@ -120,20 +112,12 @@
                     <p class="text-muted">
                         Designed for patient, trustworthy companions who guide senior citizens with respect, calm physical support, and clear communication throughout their trip.
                     </p>
-                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-4">
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
                         <li><i class="bi bi-check2-circle text-success me-2"></i>Create your <strong>companion profile</strong> with skills &amp; On-Duty status</li>
                         <li><i class="bi bi-check2-circle text-success me-2"></i>Complete <strong>DigiLocker Aadhaar e-KYC &amp; Police Clearance</strong> verification</li>
                         <li><i class="bi bi-check2-circle text-success me-2"></i>Receive assigned bookings with clear <strong>care instructions</strong></li>
                         <li><i class="bi bi-check2-circle text-success me-2"></i>Update live trip milestones and build <strong>ratings &amp; trust badges</strong></li>
                     </ul>
-                </div>
-                <div class="d-flex flex-wrap gap-2 pt-3 border-top" style="border-color: var(--border-color) !important;">
-                    <a href="{{ url_for('signup', role='companion') }}" class="btn btn-secondary-custom flex-fill">
-                        <i class="bi bi-person-badge me-1"></i> Sign Up as Companion
-                    </a>
-                    <a href="{{ url_for('login', role='companion') }}" class="btn btn-outline-custom px-3">
-                        Log In
-                    </a>
                 </div>
             </div>
         </div>
@@ -370,22 +354,4 @@
         </div>
     </div>
 </div>
-
-<!-- Final Sign-Up Call to Action (For Logged-Out Visitors) -->
-{% if not current_user %}
-<div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 text-center mb-4" style="background: linear-gradient(135deg, #042698 0%, #0A38B8 100%); color: #fdfee9;">
-    <h2 class="fw-bold mb-2" style="color: #fdfee9;">Ready to Get Started with Silvercare?</h2>
-    <p class="mb-4 mx-auto" style="max-width: 620px; color: #fdfee9; opacity: 0.92;">
-        Create your account in under a minute with 6-digit OTP verification — whether you're booking safe travel for a parent or joining as a verified companion.
-    </p>
-    <div class="d-flex flex-wrap justify-content-center gap-3">
-        <a href="{{ url_for('signup', role='traveller') }}" class="btn btn-lg fw-bold px-4" style="background-color: #fdfee9; color: #042698;">
-            <i class="bi bi-people-fill me-2"></i>Sign Up as Traveller / Family
-        </a>
-        <a href="{{ url_for('signup', role='companion') }}" class="btn btn-secondary-custom btn-lg px-4">
-            <i class="bi bi-person-badge-fill me-2"></i>Sign Up as Companion
-        </a>
-    </div>
-</div>
-{% endif %}
 {% endblock %}
