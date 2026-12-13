@@ -569,6 +569,19 @@ h1, h2, h3, h4, h5, h6 {
     flex-shrink: 0;
 }
 
+/* Companion Portal Tabs */
+#companionTabs .nav-link {
+    background-color: #FFFFFF;
+    color: #042698 !important;
+    border: 1px solid #9bd4e4;
+}
+
+#companionTabs .nav-link.active {
+    background-color: #042698 !important;
+    color: #fdfee9 !important;
+    border-color: #042698;
+}
+
 /* Nearby Places Active Selection */
 #nearbyPlacesList .list-group-item.active {
     background-color: #042698;

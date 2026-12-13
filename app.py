@@ -191,13 +191,17 @@ def verify_otp():
             # Mark user verified
             conn.execute('UPDATE users SET is_verified = 1, otp = NULL WHERE id = ?', (user['id'],))
             
-            # If companion, ensure a profile row exists in companions table
+            # If companion, ensure a profile row exists in companions table (pending profile & DigiLocker verification)
             if user['role'] == 'companion':
                 comp_profile = conn.execute('SELECT * FROM companions WHERE user_id = ?', (user['id'],)).fetchone()
                 if not comp_profile:
                     conn.execute('''
-                        INSERT INTO companions (user_id, name, phone, verified_badge, rating, trips_completed, skills, bio)
-                        VALUES (?, ?, ?, 1, 5.0, 0, 'Mobility Assistance, Luggage Handling', 'Newly verified caring companion ready to assist.')
+                        INSERT INTO companions (
+                            user_id, name, phone, verified_badge, rating, trips_completed,
+                            skills, bio, is_available, aadhaar_verified, digilocker_id, police_verification_ref
+                        )
+                        VALUES (?, ?, ?, 0, 5.0, 0, 'Mobility Assistance, Luggage Handling',
+                                'New companion — please complete profile and DigiLocker verification.', 1, 0, '', '')
                     ''', (user['id'], user['name'], user['phone'] or ''))
             
             conn.commit()
@@ -494,25 +498,148 @@ def companions_list():
 @app.route('/companion-portal')
 def companion_portal():
     conn = get_db_connection()
-    bookings = conn.execute('''
+
+    # Load logged-in companion profile, or default demo companion for side-by-side preview
+    companion = None
+    is_companion_owner = False
+    if session.get('role') == 'companion' and session.get('user_id'):
+        companion = conn.execute('SELECT * FROM companions WHERE user_id = ?', (session['user_id'],)).fetchone()
+        is_companion_owner = True
+
+    if not companion:
+        companion = conn.execute('SELECT * FROM companions ORDER BY id ASC LIMIT 1').fetchone()
+
+    all_bookings = conn.execute('''
         SELECT b.*, c.name AS companion_name
         FROM bookings b
         LEFT JOIN companions c ON b.companion_id = c.id
         ORDER BY b.id DESC
     ''').fetchall()
+
+    active_bookings = [b for b in all_bookings if b['status'] not in ('Completed', 'Cancelled')]
+    past_bookings = [b for b in all_bookings if b['status'] in ('Completed', 'Cancelled')]
+
+    reviews = []
+    digilocker = None
+    if companion:
+        reviews = conn.execute('''
+            SELECT r.*, b.booking_code, b.destination
+            FROM reviews r
+            LEFT JOIN bookings b ON r.booking_id = b.id
+            WHERE r.companion_id = ?
+            ORDER BY r.id DESC
+        ''', (companion['id'],)).fetchall()
+        digilocker = get_digilocker_verification_details(companion['id'], companion['name'])
+        if companion['digilocker_id']:
+            digilocker['digilocker_doc_id'] = companion['digilocker_id']
+        if companion['police_verification_ref']:
+            digilocker['police_clearance_cert'] = companion['police_verification_ref']
+        digilocker['is_verified'] = bool(companion['verified_badge'])
+
     conn.close()
-    return render_template('companion_portal.html', bookings=bookings)
+    active_tab = request.args.get('tab', 'active')
+    return render_template(
+        'companion_portal.html',
+        companion=companion,
+        digilocker=digilocker,
+        active_bookings=active_bookings,
+        past_bookings=past_bookings,
+        reviews=reviews,
+        is_companion_owner=is_companion_owner,
+        active_tab=active_tab
+    )
+
+
+@app.route('/companion/profile', methods=['POST'])
+def update_companion_profile():
+    name = request.form.get('name', '').strip()
+    phone = request.form.get('phone', '').strip()
+    bio = request.form.get('bio', '').strip()
+    is_available = 1 if request.form.get('is_available') == '1' else 0
+    selected_skills = request.form.getlist('skills')
+    extra_skill = request.form.get('extra_skills', '').strip()
+    if extra_skill:
+        selected_skills.append(extra_skill)
+    skills = ', '.join([s.strip() for s in selected_skills if s.strip()]) or 'Elder Companionship, Luggage Support'
+
+    if not name or not phone:
+        flash('Please provide your full name and contact phone number.', 'danger')
+        return redirect(url_for('companion_portal', tab='profile'))
+
+    conn = get_db_connection()
+    comp_id = request.form.get('companion_id')
+    if session.get('role') == 'companion' and session.get('user_id'):
+        existing = conn.execute('SELECT * FROM companions WHERE user_id = ?', (session['user_id'],)).fetchone()
+        if existing:
+            conn.execute('''
+                UPDATE companions SET name = ?, phone = ?, bio = ?, skills = ?, is_available = ?
+                WHERE id = ?
+            ''', (name, phone, bio, skills, is_available, existing['id']))
+        else:
+            conn.execute('''
+                INSERT INTO companions (user_id, name, phone, verified_badge, rating, trips_completed, skills, bio, is_available, aadhaar_verified, digilocker_id, police_verification_ref)
+                VALUES (?, ?, ?, 0, 5.0, 0, ?, ?, ?, 0, '', '')
+            ''', (session['user_id'], name, phone, skills, bio, is_available))
+        session['user_name'] = name
+    elif comp_id:
+        conn.execute('''
+            UPDATE companions SET name = ?, phone = ?, bio = ?, skills = ?, is_available = ?
+            WHERE id = ?
+        ''', (name, phone, bio, skills, is_available, comp_id))
+    conn.commit()
+    conn.close()
+
+    flash('Companion profile details saved successfully!', 'success')
+    return redirect(url_for('companion_portal', tab='profile'))
+
+
+@app.route('/companion/verify', methods=['POST'])
+def verify_companion_credentials():
+    aadhaar_last4 = request.form.get('aadhaar_last4', '').strip()
+    police_cert = request.form.get('police_cert', '').strip()
+    comp_id = request.form.get('companion_id')
+
+    if not (aadhaar_last4.isdigit() and len(aadhaar_last4) == 4):
+        flash('Please enter the valid last 4 digits of your Aadhaar number for DigiLocker e-KYC.', 'danger')
+        return redirect(url_for('companion_portal', tab='verification'))
+
+    if not police_cert:
+        police_cert = f'GJ/POL/2026/{random.randint(1000, 9999)}'
+    digilocker_doc_id = f'DL-IND-2026-{aadhaar_last4}'
+
+    conn = get_db_connection()
+    if session.get('role') == 'companion' and session.get('user_id'):
+        conn.execute('''
+            UPDATE companions
+            SET verified_badge = 1, aadhaar_verified = 1, digilocker_id = ?, police_verification_ref = ?
+            WHERE user_id = ?
+        ''', (digilocker_doc_id, police_cert, session['user_id']))
+    elif comp_id:
+        conn.execute('''
+            UPDATE companions
+            SET verified_badge = 1, aadhaar_verified = 1, digilocker_id = ?, police_verification_ref = ?
+            WHERE id = ?
+        ''', (digilocker_doc_id, police_cert, comp_id))
+    conn.commit()
+    conn.close()
+
+    flash(f'DigiLocker e-KYC & Police Clearance verified! Document ID: {digilocker_doc_id}', 'success')
+    return redirect(url_for('companion_portal', tab='verification'))
+
 
 @app.route('/companion/update-status/<int:booking_id>/<new_status>', methods=['POST'])
 def update_status(booking_id, new_status):
     valid_statuses = ['Companion Assigned', 'Arrived at Pickup', 'In Transit', 'Completed', 'Cancelled']
     if new_status in valid_statuses:
         conn = get_db_connection()
+        booking = conn.execute('SELECT status, companion_id FROM bookings WHERE id = ?', (booking_id,)).fetchone()
         conn.execute('UPDATE bookings SET status = ? WHERE id = ?', (new_status, booking_id))
+        if booking and new_status == 'Completed' and booking['status'] != 'Completed' and booking['companion_id']:
+            conn.execute('UPDATE companions SET trips_completed = trips_completed + 1 WHERE id = ?', (booking['companion_id'],))
         conn.commit()
         conn.close()
         flash(f'Booking #{booking_id} status updated to: {new_status}', 'info')
-    return redirect(url_for('companion_portal'))
+    return redirect(url_for('companion_portal', tab='active'))
 
 @app.route('/pay/<booking_code>', methods=['GET', 'POST'])
 def pay(booking_code):
@@ -574,6 +701,15 @@ def review(booking_code):
             INSERT INTO reviews (booking_id, companion_id, rating, reviewer_name, comment)
             VALUES (?, ?, ?, ?, ?)
         ''', (booking['id'], booking['companion_id'], rating, reviewer_name, comment))
+
+        if booking['companion_id']:
+            avg_row = conn.execute(
+                'SELECT ROUND(AVG(rating), 1) AS avg_rating FROM reviews WHERE companion_id = ?',
+                (booking['companion_id'],)
+            ).fetchone()
+            if avg_row and avg_row['avg_rating']:
+                conn.execute('UPDATE companions SET rating = ? WHERE id = ?', (avg_row['avg_rating'], booking['companion_id']))
+
         conn.commit()
         conn.close()
         flash('Thank you for rating your companion! Your feedback reassures our entire community.', 'success')

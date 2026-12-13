@@ -171,6 +171,53 @@ def init_db():
     except Exception:
         pass
 
+    # Populate realistic past completed bookings & traveller reviews if empty
+    cursor.execute('SELECT COUNT(*) FROM bookings')
+    if cursor.fetchone()[0] == 0:
+        demo_trav = cursor.execute('SELECT id FROM users WHERE email = ?', ('traveller@demo.com',)).fetchone()
+        demo_trav_id = demo_trav[0] if demo_trav else None
+        demo_comp = cursor.execute('SELECT id FROM companions ORDER BY id ASC LIMIT 1').fetchone()
+        demo_comp_id = demo_comp[0] if demo_comp else None
+
+        if demo_comp_id:
+            sample_bookings = [
+                (
+                    'SC-8421A', demo_trav_id, 'Family Member (Child/Relative)', 'Neha Joshi', '+91 98250 11223',
+                    'Mrs. Sarla Joshi', '+91 98250 44556', 'Alkapuri Society, Vadodara',
+                    'Vadodara Junction (BRC), Sayajigunj', 'Railway Station', '2026-12-05', '08:30',
+                    'Wheelchair Support, Heavy Luggage & Trolley Handling, Ticket Verification & Boarding Guide',
+                    'Coach B2 Seat 14. Needs calm walking pace.', 'Completed', demo_comp_id, 'Paid', 200, 3.4
+                ),
+                (
+                    'SC-7392B', demo_trav_id, 'Elderly Citizen (Self)', 'Mr. Harish Mehta', '+91 98981 33445',
+                    'Mr. Harish Mehta', '+91 98981 33445', 'Race Course Road, Vadodara',
+                    'SSG Hospital (Sir Sayajirao General Hospital), Raopura', 'Hospital', '2026-12-08', '10:15',
+                    'Wheelchair Support, Walking Stick / Gentle Pace Support',
+                    'OPD checkup & pharmacy medicine pickup.', 'Completed', demo_comp_id, 'Paid', 200, 2.6
+                ),
+            ]
+            cursor.executemany('''
+                INSERT INTO bookings (
+                    booking_code, user_id, booked_by, booker_name, booker_phone, elderly_name, elderly_phone,
+                    pickup_location, destination, destination_type, service_date, service_time,
+                    assistance_needed, notes, status, companion_id, payment_status, total_fare, distance_km
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ''', sample_bookings)
+
+            cursor.execute('SELECT COUNT(*) FROM reviews')
+            if cursor.fetchone()[0] == 0:
+                b_rows = cursor.execute('SELECT id, booking_code FROM bookings ORDER BY id ASC').fetchall()
+                b1_id = b_rows[0][0] if len(b_rows) > 0 else None
+                b2_id = b_rows[1][0] if len(b_rows) > 1 else None
+                sample_reviews = [
+                    (b1_id, demo_comp_id, 5, 'Neha Joshi', 'Ramesh ji helped my mother board her train smoothly and kept sending timely updates throughout. Very respectful and patient.'),
+                    (b2_id, demo_comp_id, 5, 'Mr. Harish Mehta', 'Assisted with OPD queue and pharmacy without rushing me. Made me feel completely comfortable and independent.'),
+                ]
+                cursor.executemany('''
+                    INSERT INTO reviews (booking_id, companion_id, rating, reviewer_name, comment)
+                    VALUES (?, ?, ?, ?, ?)
+                ''', sample_reviews)
+
     conn.commit()
     conn.close()
 
