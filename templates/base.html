@@ -44,9 +44,11 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('index') }}"><i class="bi bi-house-door me-1"></i> Home</a>
                     </li>
+                    {% if request.endpoint != 'companion_portal' and not (current_user and current_user.role == 'companion') %}
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('book') }}"><i class="bi bi-calendar-check me-1"></i> Book</a>
                     </li>
+                    {% endif %}
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('track') }}"><i class="bi bi-geo-alt me-1"></i> Track Trip</a>
                     </li>

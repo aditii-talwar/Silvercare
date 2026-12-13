@@ -313,6 +313,10 @@ def book():
         flash('Please log in or create an account to book a verified companion.', 'info')
         return redirect(url_for('login', role='traveller'))
 
+    if session.get('role') == 'companion':
+        flash('You are logged in as a Companion. Please switch to a Traveller / Family account to book a trip.', 'info')
+        return redirect(url_for('companion_portal'))
+
     if request.method == 'POST':
         booked_by = request.form.get('booked_by', 'Elderly Citizen')
         booker_name = request.form.get('booker_name', '').strip()
