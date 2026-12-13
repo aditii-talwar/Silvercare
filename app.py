@@ -347,8 +347,13 @@ def book():
         user_id = session.get('user_id')
 
         conn = get_db_connection()
-        # Find an available companion to auto-match
-        companion = conn.execute('SELECT * FROM companions WHERE is_available = 1 ORDER BY rating DESC, trips_completed DESC LIMIT 1').fetchone()
+        # Prioritize active registered companions (e.g. demo companion Ramesh Sharma) so demo flows stay synced
+        companion = conn.execute('''
+            SELECT * FROM companions
+            WHERE is_available = 1
+            ORDER BY CASE WHEN user_id IS NOT NULL THEN 0 ELSE 1 END, id ASC, rating DESC
+            LIMIT 1
+        ''').fetchone()
         companion_id = companion['id'] if companion else None
 
         status = 'Companion Assigned' if companion_id else 'Pending'
