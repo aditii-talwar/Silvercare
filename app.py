@@ -506,14 +506,19 @@ def companions_list():
 
 @app.route('/companion-portal')
 def companion_portal():
+    if 'user_id' not in session:
+        flash('Please log in with a Companion account to access the Companion Portal.', 'info')
+        return redirect(url_for('login', role='companion'))
+
+    if session.get('role') != 'companion':
+        flash('Companion Portal is only available for Companion accounts.', 'warning')
+        return redirect(url_for('index'))
+
     conn = get_db_connection()
 
-    # Load logged-in companion profile, or default demo companion for side-by-side preview
-    companion = None
-    is_companion_owner = False
-    if session.get('role') == 'companion' and session.get('user_id'):
-        companion = conn.execute('SELECT * FROM companions WHERE user_id = ?', (session['user_id'],)).fetchone()
-        is_companion_owner = True
+    # Load logged-in companion profile
+    companion = conn.execute('SELECT * FROM companions WHERE user_id = ?', (session['user_id'],)).fetchone()
+    is_companion_owner = True
 
     if not companion:
         companion = conn.execute('SELECT * FROM companions ORDER BY id ASC LIMIT 1').fetchone()
@@ -561,6 +566,10 @@ def companion_portal():
 
 @app.route('/companion/profile', methods=['POST'])
 def update_companion_profile():
+    if session.get('role') != 'companion':
+        flash('Please log in as a Companion to update companion profile details.', 'warning')
+        return redirect(url_for('login', role='companion'))
+
     name = request.form.get('name', '').strip()
     phone = request.form.get('phone', '').strip()
     bio = request.form.get('bio', '').strip()
@@ -604,6 +613,10 @@ def update_companion_profile():
 
 @app.route('/companion/verify', methods=['POST'])
 def verify_companion_credentials():
+    if session.get('role') != 'companion':
+        flash('Please log in as a Companion to verify companion credentials.', 'warning')
+        return redirect(url_for('login', role='companion'))
+
     aadhaar_last4 = request.form.get('aadhaar_last4', '').strip()
     police_cert = request.form.get('police_cert', '').strip()
     comp_id = request.form.get('companion_id')
@@ -638,6 +651,10 @@ def verify_companion_credentials():
 
 @app.route('/companion/update-status/<int:booking_id>/<new_status>', methods=['POST'])
 def update_status(booking_id, new_status):
+    if session.get('role') != 'companion':
+        flash('Only logged-in Companions can update trip milestones.', 'warning')
+        return redirect(url_for('login', role='companion'))
+
     valid_statuses = ['Companion Assigned', 'Arrived at Pickup', 'In Transit', 'Completed', 'Cancelled']
     if new_status in valid_statuses:
         conn = get_db_connection()
