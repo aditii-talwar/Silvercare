@@ -59,7 +59,9 @@
     </div>
 </div>
 
-<!-- Choose Your Role Section (2 Roles Users Can Sign Up For) -->
+<!-- Role-Specific Section -->
+{% if not current_user %}
+<!-- Logged-Out Visitors: Show Both Roles & Urge Sign Up -->
 <div class="mb-5">
     <div class="text-center mb-4">
         <span class="text-uppercase fw-bold small" style="color: var(--color-caramel); letter-spacing: 1px;">Two Roles, One Safe Platform</span>
@@ -92,23 +94,12 @@
                     </ul>
                 </div>
                 <div class="d-flex flex-wrap gap-2 pt-3 border-top" style="border-color: var(--border-color) !important;">
-                    {% if not current_user %}
                     <a href="{{ url_for('signup', role='traveller') }}" class="btn btn-primary-custom flex-fill">
                         <i class="bi bi-person-plus me-1"></i> Sign Up as Traveller / Family
                     </a>
                     <a href="{{ url_for('login', role='traveller') }}" class="btn btn-outline-custom px-3">
                         Log In
                     </a>
-                    {% elif current_user.role == 'traveller' %}
-                    <a href="{{ url_for('book') }}" class="btn btn-primary-custom flex-fill">
-                        <i class="bi bi-calendar-check me-1"></i> Book a Companion
-                    </a>
-                    <a href="{{ url_for('track') }}" class="btn btn-secondary-custom px-3">
-                        Track Trip
-                    </a>
-                    {% else %}
-                    <span class="small text-muted"><i class="bi bi-info-circle me-1"></i> Log out to switch to a Traveller / Family account.</span>
-                    {% endif %}
                 </div>
             </div>
         </div>
@@ -137,25 +128,125 @@
                     </ul>
                 </div>
                 <div class="d-flex flex-wrap gap-2 pt-3 border-top" style="border-color: var(--border-color) !important;">
-                    {% if not current_user %}
                     <a href="{{ url_for('signup', role='companion') }}" class="btn btn-secondary-custom flex-fill">
                         <i class="bi bi-person-badge me-1"></i> Sign Up as Companion
                     </a>
                     <a href="{{ url_for('login', role='companion') }}" class="btn btn-outline-custom px-3">
                         Log In
                     </a>
-                    {% elif current_user.role == 'companion' %}
-                    <a href="{{ url_for('companion_portal') }}" class="btn btn-primary-custom flex-fill">
-                        <i class="bi bi-grid-fill me-1"></i> Open My Companion Portal
-                    </a>
-                    {% else %}
-                    <span class="small text-muted"><i class="bi bi-info-circle me-1"></i> Log out to switch to a Companion account.</span>
-                    {% endif %}
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+{% elif current_user.role == 'traveller' %}
+<!-- Logged-In Traveller / Family: Relevant Actions Only -->
+<div class="mb-5">
+    <div class="text-center mb-4">
+        <span class="text-uppercase fw-bold small" style="color: var(--color-caramel); letter-spacing: 1px;">Welcome, {{ current_user.name }}</span>
+        <h2 class="fw-bold mt-1">Your Traveller &amp; Family Dashboard</h2>
+        <p class="text-muted mb-0">Quick access to book verified companions, follow live milestones, and inspect credentials.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="action-card">
+                <div>
+                    <div class="card-icon"><i class="bi bi-calendar-heart"></i></div>
+                    <h4 class="fw-bold mb-2">Book a Companion</h4>
+                    <p class="small text-muted">
+                        Book for yourself or your parents using GPS pickup, nearest city places, and wheelchair or luggage presets.
+                    </p>
+                </div>
+                <a href="{{ url_for('book') }}" class="btn btn-primary-custom w-100 mt-3">Book Now</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="action-card">
+                <div>
+                    <div class="card-icon"><i class="bi bi-geo-alt-fill"></i></div>
+                    <h4 class="fw-bold mb-2">Track Live Trip</h4>
+                    <p class="small text-muted">
+                        Enter your booking code to follow real-time milestones from companion arrival to safe drop-off.
+                    </p>
+                </div>
+                <a href="{{ url_for('track') }}" class="btn btn-secondary-custom w-100 mt-3">Track Journey</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="action-card">
+                <div>
+                    <div class="card-icon"><i class="bi bi-shield-check"></i></div>
+                    <h4 class="fw-bold mb-2">Verified Companions</h4>
+                    <p class="small text-muted">
+                        Browse vetted guides, inspect DigiLocker Aadhaar &amp; Police Clearance certificates, and check ratings.
+                    </p>
+                </div>
+                <a href="{{ url_for('companions_list') }}" class="btn btn-outline-custom w-100 mt-3 py-2">View Companions</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% elif current_user.role == 'companion' %}
+<!-- Logged-In Companion: Relevant Companion Actions Only -->
+<div class="mb-5">
+    <div class="text-center mb-4">
+        <span class="text-uppercase fw-bold small" style="color: var(--color-caramel); letter-spacing: 1px;">Welcome, {{ current_user.name }}</span>
+        <h2 class="fw-bold mt-1">Your Companion Workspace</h2>
+        <p class="text-muted mb-0">Manage your assigned journeys, companion profile, DigiLocker verification, and traveller reviews.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="action-card">
+                <div>
+                    <div class="card-icon"><i class="bi bi-geo-alt-fill"></i></div>
+                    <h5 class="fw-bold mb-2">Active Trips</h5>
+                    <p class="small text-muted">View assigned elder trips and send live pickup, transit, and arrival updates.</p>
+                </div>
+                <a href="{{ url_for('companion_portal', tab='active') }}" class="btn btn-primary-custom w-100 mt-3">View Trips</a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="action-card">
+                <div>
+                    <div class="card-icon"><i class="bi bi-person-lines-fill"></i></div>
+                    <h5 class="fw-bold mb-2">Profile &amp; Skills</h5>
+                    <p class="small text-muted">Update your caregiving bio, mobility skills, and On-Duty availability.</p>
+                </div>
+                <a href="{{ url_for('companion_portal', tab='profile') }}" class="btn btn-secondary-custom w-100 mt-3">Edit Profile</a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="action-card">
+                <div>
+                    <div class="card-icon"><i class="bi bi-shield-lock-fill"></i></div>
+                    <h5 class="fw-bold mb-2">Verification &amp; Badges</h5>
+                    <p class="small text-muted">Complete or inspect your DigiLocker Aadhaar e-KYC and Police Clearance badges.</p>
+                </div>
+                <a href="{{ url_for('companion_portal', tab='verification') }}" class="btn btn-outline-custom w-100 mt-3 py-2">View Badges</a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="action-card">
+                <div>
+                    <div class="card-icon"><i class="bi bi-star-fill"></i></div>
+                    <h5 class="fw-bold mb-2">History &amp; Ratings</h5>
+                    <p class="small text-muted">Check completed past traveller bookings, star ratings, and family feedback.</p>
+                </div>
+                <a href="{{ url_for('companion_portal', tab='history') }}" class="btn btn-outline-custom w-100 mt-3 py-2">View History</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
 
 <!-- Key Features of Silvercare -->
 <div class="mb-5">

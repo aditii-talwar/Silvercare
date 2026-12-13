@@ -91,9 +91,11 @@
                 <span class="badge px-3 py-2" style="background-color: var(--color-batter-subtle); color: var(--color-cocoa); border: 1px solid var(--border-color);">
                     <i class="bi bi-check-circle-fill text-success me-1"></i> Ready for Assignment
                 </span>
+                {% if not current_user or current_user.role != 'companion' %}
                 <a href="{{ url_for('book') }}" class="btn btn-primary-custom">
                     Request This Companion
                 </a>
+                {% endif %}
             </div>
         </div>
     </div>
