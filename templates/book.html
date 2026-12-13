@@ -196,23 +196,23 @@
                             <span class="badge px-2 py-1 small rounded-pill text-white" style="background-color: var(--color-olive);">
                                 <i class="bi bi-geo-alt-fill me-1"></i> Mappls Distance Engine
                             </span>
-                            <h4 class="fw-bold mt-1 mb-0" id="fareTotalDisplay" style="color: var(--color-cocoa);">Estimated Fare: ₹425</h4>
+                            <h5 class="fw-bold mt-2 mb-0" id="fareTotalDisplay" style="color: var(--color-cocoa);">
+                                Enter pickup &amp; destination to calculate fare
+                            </h5>
                         </div>
-                        <div class="text-sm-end">
-                            <span class="badge fs-6 px-3 py-1 rounded-pill text-white" style="background-color: var(--color-wine);" id="fareDistanceBadge">
-                                <i class="bi bi-signpost-split me-1"></i> ~16.5 km
-                            </span>
-                            <small class="d-block text-muted mt-1" id="fareDurationBadge"><i class="bi bi-clock me-1"></i> ~45 mins transit</small>
+                        <div class="text-sm-end" id="fareDistanceWrap" style="display: none;">
+                            <span class="badge fs-6 px-3 py-1 rounded-pill text-white" style="background-color: var(--color-wine);" id="fareDistanceBadge"></span>
+                            <small class="d-block text-muted mt-1" id="fareDurationBadge"></small>
                         </div>
                     </div>
                     <hr class="my-2" style="border-color: var(--border-color);">
                     <div class="small text-muted d-flex flex-wrap justify-content-between gap-2">
                         <span>Base Fare (First 4 km): <strong>₹200</strong></span>
-                        <span>Distance Fare: <strong id="fareExtraDisplay">+₹225 (@ ₹18/km)</strong></span>
+                        <span>Distance Fare: <strong id="fareExtraDisplay">₹18/km beyond 4 km</strong></span>
                         <span class="text-success fw-bold"><i class="bi bi-shield-check me-1"></i> Pay after safe drop-off</span>
                     </div>
-                    <input type="hidden" name="estimated_distance" id="estimatedDistanceInput" value="16.5">
-                    <input type="hidden" name="estimated_fare" id="estimatedFareInput" value="425">
+                    <input type="hidden" name="estimated_distance" id="estimatedDistanceInput" value="">
+                    <input type="hidden" name="estimated_fare" id="estimatedFareInput" value="">
                 </div>
 
                 <button type="submit" class="btn btn-primary-custom btn-lg w-100 py-3 fs-5">
@@ -249,11 +249,25 @@
     let selectedPlaceDistance = null;
     let activeCategory = null;
 
+    function resetFareDisplay() {
+        document.getElementById('fareTotalDisplay').innerText = 'Enter pickup & destination to calculate fare';
+        document.getElementById('fareDistanceWrap').style.display = 'none';
+        document.getElementById('fareExtraDisplay').innerText = '₹18/km beyond 4 km';
+        document.getElementById('estimatedDistanceInput').value = '';
+        document.getElementById('estimatedFareInput').value = '';
+    }
+
     function updateDynamicFare() {
         const dest = document.getElementById('destinationInput').value.trim();
         const destType = document.getElementById('destinationTypeSelect').value;
         const pickupInput = document.getElementById('pickupInput');
         const pickup = pickupInput ? pickupInput.value.trim() : '';
+
+        // Do not show a fare estimate until both pickup address and destination are entered
+        if (!pickup || !dest) {
+            resetFareDisplay();
+            return;
+        }
 
         const payload = { pickup: pickup, destination: dest, destination_type: destType };
         if (selectedPlaceDistance !== null) {
@@ -268,6 +282,7 @@
         .then(res => res.json())
         .then(data => {
             document.getElementById('fareTotalDisplay').innerText = `Estimated Fare: ₹${data.total_fare}`;
+            document.getElementById('fareDistanceWrap').style.display = 'block';
             document.getElementById('fareDistanceBadge').innerHTML = `<i class="bi bi-signpost-split me-1"></i> ~${data.distance_km} km`;
             document.getElementById('fareDurationBadge').innerHTML = `<i class="bi bi-clock me-1"></i> ~${data.duration_mins} mins transit`;
             document.getElementById('fareExtraDisplay').innerText = `+₹${data.extra_fare} (@ ₹${data.per_km_rate}/km for extra ${data.extra_km} km)`;
@@ -368,6 +383,7 @@
                         if (data.address) {
                             document.getElementById('pickupInput').value = data.address;
                         }
+                        updateDynamicFare();
                         if (data.city) {
                             const citySel = document.getElementById('citySelect');
                             if ([...citySel.options].some(o => o.value === data.city)) {
