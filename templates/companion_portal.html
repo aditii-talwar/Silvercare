@@ -119,11 +119,24 @@
             {% if not active_bookings %}
             <div class="col-12">
                 <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white" style="border: 1px solid var(--border-color) !important;">
+                    {% if companion and not companion.verified_badge %}
+                    <i class="bi bi-shield-exclamation fs-1 mb-3 text-warning"></i>
+                    <h4 class="fw-bold">Complete Verification to Receive Trips</h4>
+                    <p class="text-muted mb-3">
+                        Your account is not verified yet. Please complete your <strong>DigiLocker Aadhaar e-KYC &amp; Police Verification</strong> before you can be assigned elder travel requests.
+                    </p>
+                    <div>
+                        <a href="{{ url_for('companion_portal', tab='verification') }}" class="btn btn-primary-custom">
+                            <i class="bi bi-shield-lock-fill me-1"></i> Complete DigiLocker Verification
+                        </a>
+                    </div>
+                    {% else %}
                     <i class="bi bi-bell-fill fs-1 mb-3" style="color: var(--color-cocoa);"></i>
                     <h4 class="fw-bold">No Active Trip Requests Right Now</h4>
                     <p class="text-muted mb-0">
                         You're all caught up! Keep your profile verified and status set to <strong>On-Duty</strong> — new bookings made by travellers or families will automatically appear here.
                     </p>
+                    {% endif %}
                 </div>
             </div>
             {% endif %}
@@ -365,7 +378,13 @@
                     </h4>
 
                     {% if not past_bookings %}
-                    <p class="text-muted mb-0">Completed bookings will appear here once trips are finished.</p>
+                    <p class="text-muted mb-0">
+                        {% if companion and not companion.verified_badge %}
+                        No previous trips yet. Complete DigiLocker &amp; Police verification first to start accepting elder travel assignments.
+                        {% else %}
+                        Completed bookings will appear here once your assigned trips are finished.
+                        {% endif %}
+                    </p>
                     {% else %}
                     <div class="d-flex flex-column gap-3">
                         {% for pb in past_bookings %}

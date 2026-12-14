@@ -343,10 +343,10 @@ def book():
         user_id = session.get('user_id')
 
         conn = get_db_connection()
-        # Prioritize active registered companions (e.g. demo companion Ramesh Sharma) so demo flows stay synced
+        # Only assign verified & available companions; prioritize active registered companions (e.g. Ramesh Sharma)
         companion = conn.execute('''
             SELECT * FROM companions
-            WHERE is_available = 1
+            WHERE is_available = 1 AND verified_badge = 1
             ORDER BY CASE WHEN user_id IS NOT NULL THEN 0 ELSE 1 END, id ASC, rating DESC
             LIMIT 1
         ''').fetchone()
@@ -524,12 +524,17 @@ def companion_portal():
     if not companion:
         companion = conn.execute('SELECT * FROM companions ORDER BY id ASC LIMIT 1').fetchone()
 
-    all_bookings = conn.execute('''
-        SELECT b.*, c.name AS companion_name
-        FROM bookings b
-        LEFT JOIN companions c ON b.companion_id = c.id
-        ORDER BY b.id DESC
-    ''').fetchall()
+    # Only show bookings belonging to THIS companion (and never show trips if unverified)
+    if companion and companion['verified_badge']:
+        all_bookings = conn.execute('''
+            SELECT b.*, c.name AS companion_name
+            FROM bookings b
+            LEFT JOIN companions c ON b.companion_id = c.id
+            WHERE b.companion_id = ?
+            ORDER BY b.id DESC
+        ''', (companion['id'],)).fetchall()
+    else:
+        all_bookings = []
 
     active_bookings = [b for b in all_bookings if b['status'] not in ('Completed', 'Cancelled')]
     past_bookings = [b for b in all_bookings if b['status'] in ('Completed', 'Cancelled')]
