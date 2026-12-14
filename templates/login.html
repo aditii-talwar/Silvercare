@@ -14,7 +14,7 @@
             </div>
 
             <!-- Role Selector Tabs -->
-            <ul class="nav nav-pills nav-fill mb-4 p-1 rounded-pill" style="background-color: var(--color-batter-light); border: 1px solid var(--border-color);" id="loginRoleTabs" role="tablist">
+            <ul class="nav nav-pills nav-fill flex-column flex-sm-row gap-1 mb-4 p-1 rounded-4" style="background-color: var(--color-batter-light); border: 1px solid var(--border-color);" id="loginRoleTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link rounded-pill fw-bold {% if selected_role != 'companion' %}active{% endif %}" 
                             id="traveller-tab" data-bs-toggle="pill" data-bs-target="#traveller-login" type="button" role="tab"
@@ -62,7 +62,7 @@
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <span class="small fw-bold text-dark"><i class="bi bi-info-circle me-1" style="color: var(--color-caramel);"></i> Quick 1-Click Demo Logins:</span>
                 </div>
-                <div class="d-flex gap-2 mt-2">
+                <div class="d-flex flex-wrap gap-2 mt-2">
                     <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" onclick="fillDemo('traveller@demo.com', 'demo123', 'traveller')">
                         <i class="bi bi-person me-1"></i> Traveller Demo
                     </button>

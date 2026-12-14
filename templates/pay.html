@@ -14,26 +14,26 @@
 
             <!-- Booking Summary & Dynamic Fare -->
             <div class="p-3 rounded-3 mb-4" style="background-color: var(--color-batter-light); border: 1px solid var(--border-color);">
-                <div class="d-flex justify-content-between mb-2">
+                <div class="d-flex flex-wrap justify-content-between gap-1 mb-2">
                     <span class="text-muted">Booking Reference:</span>
                     <strong style="color: var(--color-cocoa);">{{ booking.booking_code }}</strong>
                 </div>
-                <div class="d-flex justify-content-between mb-2">
+                <div class="d-flex flex-wrap justify-content-between gap-1 mb-2">
                     <span class="text-muted">Passenger:</span>
                     <strong>{{ booking.elderly_name }}</strong>
                 </div>
-                <div class="d-flex justify-content-between mb-2">
+                <div class="d-flex flex-wrap justify-content-between gap-1 mb-2">
                     <span class="text-muted">Trip:</span>
-                    <span>{{ booking.pickup_location }} <i class="bi bi-arrow-right mx-1"></i> {{ booking.destination }}</span>
+                    <span class="text-sm-end">{{ booking.pickup_location }} <i class="bi bi-arrow-right mx-1"></i> {{ booking.destination }}</span>
                 </div>
                 {% if booking.distance_km %}
-                <div class="d-flex justify-content-between mb-2">
+                <div class="d-flex flex-wrap justify-content-between gap-1 mb-2">
                     <span class="text-muted">Calculated Distance (Mappls):</span>
                     <span class="badge rounded-pill" style="background-color: var(--color-olive); color: white;">~{{ booking.distance_km }} km</span>
                 </div>
                 {% endif %}
                 <hr style="border-color: var(--border-color);">
-                <div class="d-flex justify-content-between fs-4 fw-bold text-dark">
+                <div class="d-flex flex-wrap justify-content-between gap-1 fs-4 fw-bold text-dark">
                     <span>Total Service Amount:</span>
                     <span style="color: var(--color-wine);">₹{{ booking.total_fare }}</span>
                 </div>
@@ -44,7 +44,7 @@
             <h5 class="fw-bold mb-3" style="color: var(--color-cocoa);"><i class="bi bi-credit-card-2-front me-2"></i>Select Indian Payment Mode</h5>
 
             <!-- Tabs -->
-            <ul class="nav nav-pills nav-fill mb-4 p-1 rounded-3" style="background-color: var(--color-batter-light); border: 1px solid var(--border-color);" id="paymentTabs" role="tablist">
+            <ul class="nav nav-pills nav-fill flex-column flex-sm-row gap-1 mb-4 p-1 rounded-3" style="background-color: var(--color-batter-light); border: 1px solid var(--border-color);" id="paymentTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active fw-bold py-2" id="upi-tab" data-bs-toggle="pill" data-bs-target="#tab-upi" type="button" role="tab">
                         <i class="bi bi-qr-code-scan me-1"></i> Instant UPI QR
@@ -72,7 +72,7 @@
                     <p class="small text-muted mb-3">Google Pay, PhonePe, Paytm, BHIM, CRED or Any Indian Banking App</p>
 
                     <div class="my-3 d-inline-block p-3 bg-white rounded-3 shadow-sm border" style="border-color: var(--border-color) !important;">
-                        <img src="{{ upi_details.qr_image_url }}" alt="NPCI UPI QR Code" class="img-fluid rounded" style="width: 220px; height: 220px;">
+                        <img src="{{ upi_details.qr_image_url }}" alt="NPCI UPI QR Code" class="img-fluid rounded" style="max-width: 220px; width: 100%; height: auto;">
                         <div class="small fw-bold text-muted mt-2">VPA: {{ upi_details.vpa }}</div>
                         <div class="fs-5 fw-bold" style="color: var(--color-wine);">₹{{ booking.total_fare }}</div>
                     </div>

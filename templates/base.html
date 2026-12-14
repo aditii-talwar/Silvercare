@@ -9,7 +9,7 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- Custom Style with Silvercare Royal Blue, Cream & Sky Blue Palette -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=5.3">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=5.4">
 </head>
 <body>
 
@@ -140,9 +140,9 @@
         </div>
 
         <!-- Bhashini Language Selector Bar -->
-        <div class="px-3 py-2 bg-light border-bottom d-flex align-items-center justify-content-between">
+        <div class="px-3 py-2 bg-light border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
             <span class="small fw-bold text-muted"><i class="bi bi-translate text-primary me-1"></i> Language:</span>
-            <select id="chatLanguageSelect" class="form-select form-select-sm" style="width: auto; font-weight: 600; font-size: 0.85rem;">
+            <select id="chatLanguageSelect" class="form-select form-select-sm" style="width: auto; max-width: 100%; font-weight: 600; font-size: 0.85rem;">
                 {% for code, lang in supported_languages.items() %}
                 <option value="{{ code }}" {% if code == current_language %}selected{% endif %}>
                     {{ lang.native }} ({{ lang.name }})
@@ -177,11 +177,11 @@
             <p class="small text-muted mb-3">
                 Empowering elderly citizens with verified, compassionate travel companions handling tickets, luggage, boarding & navigation.
             </p>
-            <div class="d-flex justify-content-center gap-3 small">
+            <div class="d-flex flex-wrap justify-content-center gap-2 gap-md-3 small">
                 <span><i class="bi bi-shield-check me-1"></i> Police-Verified Guides</span>
-                <span>•</span>
+                <span class="d-none d-sm-inline">•</span>
                 <span><i class="bi bi-geo-alt me-1"></i> Live Reassurance for Families</span>
-                <span>•</span>
+                <span class="d-none d-sm-inline">•</span>
                 <span><i class="bi bi-credit-card me-1"></i> Post-Task Safe Payment</span>
             </div>
             <hr class="my-3 opacity-25">
